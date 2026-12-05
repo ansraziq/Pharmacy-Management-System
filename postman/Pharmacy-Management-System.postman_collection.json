@@ -1,0 +1,782 @@
+{
+  "info": {
+    "name": "Pharmacy Management System API",
+    "description": "Complete REST API Postman Collection (47 endpoints) for the Full-Stack Pharmacy Management System.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "categoryId",
+      "value": ""
+    },
+    {
+      "key": "medicineId",
+      "value": ""
+    },
+    {
+      "key": "supplierId",
+      "value": ""
+    },
+    {
+      "key": "customerId",
+      "value": ""
+    },
+    {
+      "key": "purchaseId",
+      "value": ""
+    },
+    {
+      "key": "batchId",
+      "value": ""
+    },
+    {
+      "key": "saleId",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "0. Health Check",
+      "item": [
+        {
+          "name": "GET API Health",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "A. Authentication",
+      "item": [
+        {
+          "name": "POST Setup Initial Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success && res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token', res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/setup-admin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pharmacy Admin\",\n  \"email\": \"admin@pharmacy.local\",\n  \"password\": \"Admin@12345\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success && res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token', res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@pharmacy.local\",\n  \"password\": \"Admin@12345\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET Current User (/me)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "B. Dashboard",
+      "item": [
+        {
+          "name": "GET Dashboard Summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard/summary?expiringDays=30"
+          }
+        }
+      ]
+    },
+    {
+      "name": "C. Categories",
+      "item": [
+        {
+          "name": "POST Create Category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success && res.data && res.data._id) {",
+                  "  pm.collectionVariables.set('categoryId', res.data._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Analgesics\",\n  \"description\": \"Pain relievers and fever reducers\",\n  \"status\": \"active\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET All Categories",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/categories?search="
+          }
+        },
+        {
+          "name": "GET Category By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/categories/{{categoryId}}"
+          }
+        },
+        {
+          "name": "PUT Update Category",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/categories/{{categoryId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Analgesics & Antipyretics\",\n  \"description\": \"Updated category description\",\n  \"status\": \"active\"\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE Category",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/categories/{{categoryId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "D. Medicines",
+      "item": [
+        {
+          "name": "POST Create Medicine",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success && res.data && res.data._id) {",
+                  "  pm.collectionVariables.set('medicineId', res.data._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/medicines",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Panadol 500mg\",\n  \"genericName\": \"Paracetamol\",\n  \"category\": \"{{categoryId}}\",\n  \"manufacturer\": \"GSK\",\n  \"barcode\": \"8901234567890\",\n  \"baseUnit\": \"tablet\",\n  \"salePrice\": 5,\n  \"reorderLevel\": 20,\n  \"shelfLocation\": \"Rack A-1\",\n  \"description\": \"Standard 500mg oral tablet\",\n  \"status\": \"active\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET All Medicines (Search/Filter)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/medicines?search=&barcode=&category="
+          }
+        },
+        {
+          "name": "GET Medicine By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/medicines/{{medicineId}}"
+          }
+        },
+        {
+          "name": "PUT Update Medicine",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/medicines/{{medicineId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"salePrice\": 6,\n  \"reorderLevel\": 25,\n  \"shelfLocation\": \"Rack A-2\"\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE Medicine",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/medicines/{{medicineId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "E. Suppliers",
+      "item": [
+        {
+          "name": "POST Create Supplier",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success && res.data && res.data._id) {",
+                  "  pm.collectionVariables.set('supplierId', res.data._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/suppliers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"MedLine Distributors\",\n  \"contactPerson\": \"Ahmed Raza\",\n  \"phone\": \"+92-300-1122334\",\n  \"email\": \"orders@medline.example.com\",\n  \"address\": \"Gulberg III, Lahore\",\n  \"status\": \"active\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET All Suppliers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/suppliers"
+          }
+        },
+        {
+          "name": "GET Supplier By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/suppliers/{{supplierId}}"
+          }
+        },
+        {
+          "name": "PUT Update Supplier",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/suppliers/{{supplierId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactPerson\": \"Bilal Ahmed\",\n  \"phone\": \"+92-300-9988776\"\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE Supplier",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/suppliers/{{supplierId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "F. Customers",
+      "item": [
+        {
+          "name": "POST Create Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success && res.data && res.data._id) {",
+                  "  pm.collectionVariables.set('customerId', res.data._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/customers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ayesha Siddiqui\",\n  \"phone\": \"+92-321-4455667\",\n  \"email\": \"ayesha@example.com\",\n  \"address\": \"DHA Phase 5, Lahore\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET All Customers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/customers"
+          }
+        },
+        {
+          "name": "GET Customer By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/customers/{{customerId}}"
+          }
+        },
+        {
+          "name": "PUT Update Customer",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/customers/{{customerId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+92-321-7788990\",\n  \"address\": \"Model Town, Lahore\"\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE Customer",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/customers/{{customerId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "G. Purchases",
+      "item": [
+        {
+          "name": "POST Create Purchase",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success && res.data) {",
+                  "  pm.collectionVariables.set('purchaseId', res.data._id);",
+                  "  if (res.data.items && res.data.items[0] && res.data.items[0].stockBatch) {",
+                  "    pm.collectionVariables.set('batchId', res.data.items[0].stockBatch._id || res.data.items[0].stockBatch);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/purchases",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplier\": \"{{supplierId}}\",\n  \"paidAmount\": 250,\n  \"paymentMethod\": \"cash\",\n  \"notes\": \"Monthly restock\",\n  \"items\": [\n    {\n      \"medicine\": \"{{medicineId}}\",\n      \"purchaseQuantity\": 10,\n      \"purchaseUnit\": \"strip\",\n      \"conversionFactor\": 10,\n      \"batchNumber\": \"B-2027-01\",\n      \"expiryDate\": \"2027-06-30\",\n      \"purchasePrice\": 30,\n      \"salePrice\": 5\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "GET All Purchases",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/purchases"
+          }
+        },
+        {
+          "name": "GET Purchase By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/purchases/{{purchaseId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "H. Stock Batches",
+      "item": [
+        {
+          "name": "GET All Stock Batches",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stock-batches"
+          }
+        },
+        {
+          "name": "POST Add Opening Stock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success && res.data && res.data._id) {",
+                  "  pm.collectionVariables.set('batchId', res.data._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/stock-batches/opening-stock",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicine\": \"{{medicineId}}\",\n  \"batchNumber\": \"OPEN-2027-01\",\n  \"expiryDate\": \"2027-12-31\",\n  \"purchasePrice\": 3,\n  \"salePrice\": 5,\n  \"quantity\": 50\n}"
+            }
+          }
+        },
+        {
+          "name": "GET Expiring Stock Batches",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stock-batches/expiring?days=90&includeExpired=false"
+          }
+        },
+        {
+          "name": "GET Stock Batch By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stock-batches/{{batchId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "I. Stock Adjustments",
+      "item": [
+        {
+          "name": "POST Create Stock Adjustment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/stock-adjustments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicine\": \"{{medicineId}}\",\n  \"stockBatch\": \"{{batchId}}\",\n  \"adjustmentType\": \"decrease\",\n  \"quantity\": 5,\n  \"reason\": \"Damaged strip found during shelf audit\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET Stock Adjustments",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stock-adjustments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "J. Sales / POS",
+      "item": [
+        {
+          "name": "POST Create Sale (FEFO POS)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success && res.data && res.data._id) {",
+                  "  pm.collectionVariables.set('saleId', res.data._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/sales",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": \"{{customerId}}\",\n  \"discount\": 5,\n  \"paidAmount\": 100,\n  \"paymentMethod\": \"cash\",\n  \"items\": [\n    {\n      \"barcode\": \"8901234567890\",\n      \"quantity\": 15\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "GET All Sales",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sales"
+          }
+        },
+        {
+          "name": "GET Sale By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sales/{{saleId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "K. Basic Reports",
+      "item": [
+        {
+          "name": "GET Sales Report",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/sales?startDate=2026-01-01&endDate=2026-12-31"
+          }
+        },
+        {
+          "name": "GET Purchases Report",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/purchases?startDate=2026-01-01&endDate=2026-12-31"
+          }
+        },
+        {
+          "name": "GET Stock Report",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/stock?expiringDays=30"
+          }
+        }
+      ]
+    },
+    {
+      "name": "L. Settings",
+      "item": [
+        {
+          "name": "GET Pharmacy Settings",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/settings"
+          }
+        },
+        {
+          "name": "PUT Update Pharmacy Settings",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/settings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pharmacyName\": \"MedCore Pharmacy\",\n  \"phone\": \"+92-300-1234567\",\n  \"address\": \"Main Boulevard, Gulberg, Lahore\",\n  \"email\": \"care@medcorepharmacy.local\",\n  \"currency\": \"PKR\",\n  \"invoiceFooter\": \"Thank you for visiting MedCore Pharmacy!\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "M. User Management (Admin Only)",
+      "item": [
+        {
+          "name": "POST Create User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success && res.data && res.data._id) {",
+                  "  pm.collectionVariables.set('userId', res.data._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Sana Tariq\",\n  \"email\": \"sana@pharmacy.local\",\n  \"password\": \"Pharma@123\",\n  \"role\": \"pharmacist\",\n  \"status\": \"active\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET All Users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users?search=&role=&status="
+          }
+        },
+        {
+          "name": "GET User By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users/{{userId}}"
+          }
+        },
+        {
+          "name": "PUT Update User",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users/{{userId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Sana Tariq\",\n  \"role\": \"cashier\",\n  \"status\": \"active\"\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE User",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/users/{{userId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

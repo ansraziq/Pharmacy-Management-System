@@ -1,0 +1,28 @@
+{
+  "name": "pharmacy-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Pharmacy Management System - Node.js + Express + MongoDB + Mongoose REST API Backend",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "server": "nodemon index.js",
+    "seed": "node scripts/seed.js",
+    "test:unit": "node tests/unit.test.js",
+    "test:api": "node tests/api-integration.test.js"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.6.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}
